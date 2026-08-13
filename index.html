@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Меню">
+<title>Меню</title>
+<style>
+  :root{
+    --bg:#F6F4EE;
+    --surface:#FFFFFF;
+    --surface-alt:#EFEBE1;
+    --ink:#2B2A26;
+    --ink-muted:#8A8579;
+    --line:#E4DFD2;
+    --primary:#3E6F5C;
+    --primary-dark:#2E5548;
+    --primary-soft:#DCEAE3;
+    --accent:#C9971B;
+    --accent-soft:#F6E9C7;
+    --danger:#B4483A;
+    --danger-soft:#F5DAD4;
+    --radius-lg:18px;
+    --radius-md:12px;
+    --radius-sm:8px;
+    --shadow:0 2px 10px rgba(43,42,38,0.06), 0 1px 2px rgba(43,42,38,0.05);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent;
+    padding-bottom:48px;
+  }
+  .app-header{
+    padding:22px 18px 16px;
+    position:sticky; top:0; z-index:20;
+    background:var(--bg);
+    border-bottom:1px solid var(--line);
+  }
+  .app-header h1{
+    margin:0;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:-0.02em;
+    color:var(--ink);
+  }
+  .app-header .sub{
+    margin-top:2px;
+    font-size:13px;
+    color:var(--ink-muted);
+  }
+  main{
+    max-width:640px;
+    margin:0 auto;
+    padding:14px 12px 8px;
+  }
+  .card{
+    background:var(--surface);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow);
+    margin-bottom:14px;
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .card-header{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:16px 16px;
+    background:transparent;
+    border:none;
+    text-align:left;
+    font:inherit;
+    cursor:pointer;
+    -webkit-user-select:none;
+    user-select:none;
+  }
+  .card-header:active{background:var(--surface-alt);}
+  .card-title-wrap{display:flex; align-items:center; gap:10px;}
+  .card-icon{
+    width:34px;height:34px;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--primary-soft); color:var(--primary-dark);
+    font-size:17px; flex-shrink:0;
+  }
+  .card-title{font-size:16.5px; font-weight:700;}
+  .card-title small{display:block; font-weight:400; font-size:12px; color:var(--ink-muted); margin-top:1px;}
+  .chevron{
+    font-size:13px; color:var(--ink-muted);
+    transition:transform .2s ease;
+    flex-shrink:0;
+  }
+  .card-header.collapsed .chevron{transform:rotate(-90deg);}
+  .card-body{
+    padding:0 16px 16px;
+    border-top:1px solid var(--line);
+    padding-top:14px;
+  }
+  .card-body.hidden{display:none;}
+
+  /* Buttons */
+  .btn{
+    border:none; border-radius:var(--radius-md);
+    padding:12px 16px;
+    font-size:15px; font-weight:600;
+    cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    -webkit-user-select:none; user-select:none;
+    min-height:44px;
+  }
+  .btn-primary{background:var(--primary); color:#fff;}
+  .btn-primary:active{background:var(--primary-dark);}
+  .btn-soft{background:var(--surface-alt); color:var(--ink);}
+  .btn-soft:active{background:var(--line);}
+  .btn-danger{background:var(--danger-soft); color:var(--danger);}
+  .btn-danger:active{background:#eec7bd;}
+  .btn-accent{background:var(--accent); color:#fff;}
+  .btn-accent:active{background:#a97e15;}
+  .btn-block{width:100%;}
+  .btn-icon{
+    width:38px;height:38px;min-height:0;padding:0;border-radius:10px;
+    font-size:16px;
+  }
+  .btn-row{display:flex; gap:8px; flex-wrap:wrap;}
+
+  /* Forms */
+  label{display:block; font-size:12.5px; color:var(--ink-muted); font-weight:600; margin-bottom:4px; margin-top:10px;}
+  input[type="text"], input[type="number"], input[type="url"], select{
+    width:100%;
+    font-size:16px;
+    padding:11px 12px;
+    border-radius:var(--radius-sm);
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink);
+    font-family:inherit;
+  }
+  input:focus, select:focus{outline:2px solid var(--primary); outline-offset:1px;}
+  .field-grid{display:grid; grid-template-columns:1fr 1fr; gap:0 10px;}
+  .form-panel{
+    background:var(--surface-alt);
+    border-radius:var(--radius-md);
+    padding:14px;
+    margin-top:12px;
+  }
+  .form-panel h4{margin:0 0 2px; font-size:14px;}
+  .form-actions{display:flex; gap:8px; margin-top:14px;}
+  .file-btn{
+    display:inline-flex; align-items:center; justify-content:center;
+    gap:6px; padding:11px 14px; border-radius:var(--radius-sm);
+    background:var(--surface); border:1px solid var(--line);
+    font-size:14px; font-weight:600; color:var(--ink);
+    cursor:pointer;
+  }
+  input[type="file"]{display:none;}
+
+  /* Product list */
+  .item-row{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px;
+    padding:11px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .item-row:last-child{border-bottom:none;}
+  .item-main{min-width:0;}
+  .item-name{font-size:15px; font-weight:600;}
+  .item-meta{font-size:12.5px; color:var(--ink-muted); margin-top:2px;}
+  .item-actions{display:flex; gap:6px; flex-shrink:0;}
+
+  .empty-hint{
+    padding:16px 4px; text-align:center; color:var(--ink-muted); font-size:13.5px;
+  }
+
+  /* Recipes */
+  .recipe-card{
+    display:flex; gap:12px;
+    padding:12px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .recipe-card:last-child{border-bottom:none;}
+  .recipe-thumb{
+    width:64px; height:64px; border-radius:12px; object-fit:cover;
+    background:var(--surface-alt); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink-muted); font-size:22px;
+  }
+  .recipe-info{flex:1; min-width:0;}
+  .recipe-name{font-size:15.5px; font-weight:700;}
+  .kbju-badge{
+    display:inline-flex; gap:8px; flex-wrap:wrap;
+    font-size:12px; color:var(--ink-muted); margin-top:4px;
+  }
+  .kbju-badge span b{color:var(--ink); font-weight:700;}
+  .recipe-actions{display:flex; gap:6px; margin-top:8px;}
+
+  .ingredient-row{
+    display:flex; align-items:center; gap:8px;
+    padding:8px 10px; background:var(--surface); border-radius:var(--radius-sm);
+    margin-top:6px; font-size:13.5px;
+  }
+  .ingredient-row .ing-name{flex:1; min-width:0;}
+  .ingredient-row .ing-weight{color:var(--ink-muted); flex-shrink:0;}
+  .add-ing-row{display:flex; gap:8px; margin-top:10px; align-items:flex-end;}
+  .add-ing-row .grow{flex:1; min-width:0;}
+  .add-ing-row .weight-input{width:78px; flex-shrink:0;}
+  .live-totals{
+    margin-top:12px; padding:10px 12px; border-radius:var(--radius-sm);
+    background:var(--primary-soft); color:var(--primary-dark);
+    font-size:13px; font-weight:600;
+  }
+  .img-preview-wrap{display:flex; align-items:center; gap:10px; margin-top:8px;}
+  .img-preview{
+    width:56px; height:56px; border-radius:10px; object-fit:cover;
+    background:var(--surface-alt); flex-shrink:0;
+  }
+
+  /* Diet */
+  .day-tabs{
+    display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .day-tabs::-webkit-scrollbar{display:none;}
+  .day-tab{
+    flex-shrink:0;
+    padding:9px 14px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background:var(--surface);
+    color:var(--ink-muted);
+    font-size:13.5px; font-weight:700;
+    cursor:pointer;
+    -webkit-user-select:none; user-select:none;
+  }
+  .day-tab.active{
+    background:var(--primary); color:#fff; border-color:var(--primary);
+  }
+  .day-total{
+    background:var(--primary);
+    color:#fff;
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+    margin-bottom:14px;
+  }
+  .day-total .cal-big{font-size:26px; font-weight:800; letter-spacing:-0.02em;}
+  .day-total .cal-label{font-size:12px; opacity:.85; margin-top:-2px;}
+  .day-total .macros{display:flex; gap:16px; margin-top:8px; font-size:12.5px; opacity:.95;}
+  .meal-block{margin-bottom:14px;}
+  .meal-block:last-child{margin-bottom:0;}
+  .meal-title{
+    font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+    color:var(--ink-muted); margin-bottom:6px;
+  }
+  .dish-row{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 11px; background:var(--surface-alt); border-radius:var(--radius-sm);
+    margin-bottom:6px;
+  }
+  .dish-name{font-size:14px; font-weight:600;}
+  .dish-meta{font-size:12px; color:var(--ink-muted); margin-top:1px;}
+
+  /* Shopping list */
+  .scope-toggle{
+    display:flex; gap:6px; margin-bottom:12px;
+    background:var(--surface-alt); border-radius:999px; padding:4px;
+  }
+  .scope-btn{
+    flex:1; text-align:center; padding:8px 10px; border-radius:999px;
+    font-size:13px; font-weight:700; color:var(--ink-muted);
+    cursor:pointer; -webkit-user-select:none; user-select:none;
+    border:none; background:transparent;
+  }
+  .scope-btn.active{background:var(--surface); color:var(--ink); box-shadow:var(--shadow);}
+  .shop-row{
+    display:flex; align-items:center; gap:12px;
+    padding:11px 2px; border-bottom:1px solid var(--line);
+  }
+  .shop-row:last-child{border-bottom:none;}
+  .shop-row input[type="checkbox"]{
+    width:22px; height:22px; flex-shrink:0; accent-color:var(--primary);
+  }
+  .shop-row.checked .shop-name{text-decoration:line-through; color:var(--ink-muted);}
+  .shop-name{font-size:14.5px; font-weight:600; flex:1;}
+  .shop-weight{font-size:13px; color:var(--ink-muted); flex-shrink:0;}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(43,42,38,0.45);
+    display:flex; align-items:flex-end; justify-content:center;
+    z-index:100;
+  }
+  .modal-overlay.hidden{display:none;}
+  .modal-sheet{
+    background:var(--surface);
+    width:100%; max-width:640px;
+    border-radius:20px 20px 0 0;
+    padding:18px 18px 26px;
+    box-shadow:0 -4px 20px rgba(0,0,0,0.15);
+    max-height:88vh;
+    overflow-y:auto;
+  }
+  .modal-sheet h3{margin:0 0 4px; font-size:17px;}
+  .modal-sheet .modal-sub{font-size:13px; color:var(--ink-muted); margin-bottom:6px;}
+  .modal-section-label{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-muted); margin:14px 0 8px;}
+  .day-pick-grid{display:flex; gap:8px; flex-wrap:wrap;}
+  .day-pick-btn{
+    width:42px; height:42px; border-radius:12px;
+    border:1px solid var(--line); background:var(--surface);
+    font-size:14px; font-weight:700; color:var(--ink);
+    cursor:pointer;
+  }
+  .day-pick-btn.active{background:var(--primary); color:#fff; border-color:var(--primary);}
+  .meal-choice-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .meal-choice-grid .btn{padding:16px 10px; font-size:15px;}
+
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:999px;
+    font-size:13.5px; z-index:200; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <h1>Меню</h1>
+  <div class="sub">Продукты, рецепты и рацион на неделю</div>
+</header>
+
+<main>
+
+  <!-- БЛОК 1: ПРОДУКТЫ -->
+  <section class="card">
+    <button class="card-header" data-toggle="products">
+      <span class="card-title-wrap">
+        <span class="card-icon">🥕</span>
+        <span class="card-title">Список продуктов<small>КБЖУ на 100 г</small></span>
+      </span>
+      <span class="chevron">▾</span>
+    </button>
+    <div class="card-body" id="body-products">
+      <div id="products-list"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-primary btn-block" id="btn-add-product">+ Добавить продукт</button>
+      </div>
+      <div class="form-panel hidden" id="product-form-panel">
+        <h4 id="product-form-title">Новый продукт</h4>
+        <label for="p-name">Название</label>
+        <input type="text" id="p-name" placeholder="Например, Гречка">
+        <div class="field-grid">
+          <div>
+            <label for="p-cal">Калории</label>
+            <input type="number" id="p-cal" inputmode="decimal" placeholder="0">
+          </div>
+          <div>
+            <label for="p-protein">Белки, г</label>
+            <input type="number" id="p-protein" inputmode="decimal" placeholder="0">
+          </div>
+          <div>
+            <label for="p-fat">Жиры, г</label>
+            <input type="number" id="p-fat" inputmode="decimal" placeholder="0">
+          </div>
+          <div>
+            <label for="p-carb">Углеводы, г</label>
+            <input type="number" id="p-carb" inputmode="decimal" placeholder="0">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="btn-save-product">Сохранить</button>
+          <button class="btn btn-soft" id="btn-cancel-product">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 2: РЕЦЕПТЫ -->
+  <section class="card">
+    <button class="card-header" data-toggle="recipes">
+      <span class="card-title-wrap">
+        <span class="card-icon">🍲</span>
+        <span class="card-title">Рецепты<small>Блюда из ваших продуктов</small></span>
+      </span>
+      <span class="chevron">▾</span>
+    </button>
+    <div class="card-body" id="body-recipes">
+      <div id="recipes-list"></div>
+      <div class="btn-row" style="margin-top:10px;">
+        <button class="btn btn-primary btn-block" id="btn-add-recipe">+ Добавить рецепт</button>
+      </div>
+      <div class="form-panel hidden" id="recipe-form-panel">
+        <h4 id="recipe-form-title">Новый рецепт</h4>
+        <label for="r-name">Название блюда</label>
+        <input type="text" id="r-name" placeholder="Например, Овощное рагу">
+
+        <label for="r-image-url">Ссылка на картинку</label>
+        <input type="url" id="r-image-url" placeholder="https://...">
+        <div class="img-preview-wrap">
+          <img id="r-image-preview" class="img-preview" style="display:none;">
+          <label class="file-btn" for="r-image-file">📷 Фото из галереи</label>
+          <input type="file" id="r-image-file" accept="image/*">
+        </div>
+
+        <label>Ингредиенты</label>
+        <div id="r-ingredients-list"></div>
+        <div class="add-ing-row">
+          <div class="grow">
+            <select id="r-ing-select"></select>
+          </div>
+          <input type="number" class="weight-input" id="r-ing-weight" placeholder="грамм" inputmode="decimal">
+          <button class="btn btn-soft btn-icon" id="btn-add-ingredient" title="Добавить ингредиент">+</button>
+        </div>
+        <div class="live-totals" id="r-live-totals">Добавьте ингредиенты для расчёта КБЖУ</div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" id="btn-save-recipe">Сохранить рецепт</button>
+          <button class="btn btn-soft" id="btn-cancel-recipe">Отмена</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- БЛОК 3: РАЦИОН -->
+  <section class="card">
+    <button class="card-header" data-toggle="diet">
+      <span class="card-title-wrap">
+        <span class="card-icon">📋</span>
+        <span class="card-title">Рацион<small>Приёмы пищи по дням</small></span>
+      </span>
+      <span class="chevron">▾</span>
+    </button>
+    <div class="card-body" id="body-diet">
+      <div class="day-tabs" id="day-tabs"></div>
+      <div class="day-total" id="day-total"></div>
+      <div id="diet-meals"></div>
+    </div>
+  </section>
+
+  <!-- БЛОК 4: СПИСОК ПОКУПОК -->
+  <section class="card">
+    <button class="card-header" data-toggle="shopping">
+      <span class="card-title-wrap">
+        <span class="card-icon">🛒</span>
+        <span class="card-title">Список покупок<small>По вашему рациону</small></span>
+      </span>
+      <span class="chevron">▾</span>
+    </button>
+    <div class="card-body" id="body-shopping">
+      <div class="scope-toggle" id="shop-scope-toggle">
+        <button class="scope-btn" data-scope="day">Текущий день</button>
+        <button class="scope-btn" data-scope="week">Вся неделя</button>
+      </div>
+      <div id="shopping-list"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Модальное окно выбора дня и приёма пищи -->
+<div class="modal-overlay hidden" id="meal-modal">
+  <div class="modal-sheet">
+    <h3>Добавить в рацион</h3>
+    <div class="modal-sub" id="meal-modal-recipe-name"></div>
+
+    <div class="modal-section-label">На какой день</div>
+    <div class="day-pick-grid" id="modal-day-grid"></div>
+
+    <div class="modal-section-label">В какой приём пищи</div>
+    <div class="meal-choice-grid">
+      <button class="btn btn-soft" data-meal="breakfast">🌅 Завтрак</button>
+      <button class="btn btn-soft" data-meal="lunch">🍛 Обед</button>
+      <button class="btn btn-soft" data-meal="snack">🍎 Перекус</button>
+      <button class="btn btn-soft" data-meal="dinner">🌙 Ужин</button>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-soft btn-block" id="btn-close-meal-modal">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = 'menuAppState_v1';
+  var MEAL_LABELS = {breakfast:'Завтрак', lunch:'Обед', snack:'Перекус', dinner:'Ужин'};
+  var DAYS = [1,2,3,4,5,6,7];
+
+  function uid(){
+    return 'id' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+
+  function round1(n){
+    return Math.round(n * 10) / 10;
+  }
+
+  function emptyDay(){
+    return {breakfast:[], lunch:[], snack:[], dinner:[]};
+  }
+
+  function emptyWeek(){
+    var week = {};
+    DAYS.forEach(function(d){ week[d] = emptyDay(); });
+    return week;
+  }
+
+  function defaultProducts(){
+    return [
+      {id: uid(), name:'Овсяные хлопья "Лента"', cal:360, protein:12.0, fat:6.0, carb:62.0},
+      {id: uid(), name:'Яичный белок жидкий', cal:45, protein:11.1, fat:0.0, carb:1.0},
+      {id: uid(), name:'Яйцо куриное С1', cal:156, protein:12.5, fat:11.0, carb:0.7},
+      {id: uid(), name:'Творожное зерно 5%', cal:104, protein:11.2, fat:5.0, carb:3.6},
+      {id: uid(), name:'Тортилья пшеничная', cal:290, protein:7.0, fat:7.0, carb:48.0},
+      {id: uid(), name:'Карпаччо из индейки', cal:110, protein:20.0, fat:3.0, carb:0.5},
+      {id: uid(), name:'Творожный сыр легкий', cal:180, protein:8.0, fat:15.0, carb:3.5},
+      {id: uid(), name:'Макароны сухие', cal:344, protein:12.0, fat:1.5, carb:70.0},
+      {id: uid(), name:'Филе куриное сырое', cal:113, protein:23.6, fat:1.9, carb:0.4},
+      {id: uid(), name:'Креветки очищенные сырые', cal:95, protein:22.0, fat:1.0, carb:0.0},
+      {id: uid(), name:'Морковь по-корейски', cal:115, protein:1.2, fat:8.0, carb:9.0},
+      {id: uid(), name:"Хлеб тостовый Harry's", cal:260, protein:7.5, fat:4.5, carb:47.5},
+      {id: uid(), name:'Риет из лосося', cal:230, protein:12.0, fat:18.0, carb:5.0},
+      {id: uid(), name:'Фарш из индейки сырой', cal:140, protein:19.0, fat:7.0, carb:0.0},
+      {id: uid(), name:'Соус легкий (майонез+кетчуп)', cal:210, protein:1.0, fat:15.0, carb:18.0},
+      {id: uid(), name:'Картофель сырой', cal:77, protein:2.0, fat:0.4, carb:16.3},
+      {id: uid(), name:'Мягкий творог', cal:77, protein:11.0, fat:0.1, carb:3.5},
+      {id: uid(), name:'Мука', cal:340, protein:7.0, fat:1.0, carb:76.0},
+      {id: uid(), name:'Ягоды', cal:45, protein:0.8, fat:0.4, carb:9.5},
+      {id: uid(), name:'Протеиновые чипсы Bombbar', cal:304, protein:30.0, fat:6.0, carb:32.0},
+      {id: uid(), name:'Сладости (Choco Pie / Барни)', cal:430, protein:4.0, fat:18.0, carb:63.0},
+      {id: uid(), name:'Молоко безлактозное', cal:45, protein:3.0, fat:1.5, carb:4.8}
+    ];
+  }
+
+  function defaultState(){
+    return {
+      products: defaultProducts(),
+      recipes: [],
+      diet: emptyWeek(),
+      shoppingChecked: {}
+    };
+  }
+
+  function isOldDietFormat(diet){
+    // old format: top-level keys are meal names (breakfast/lunch/snack/dinner) with arrays
+    return diet && Array.isArray(diet.breakfast) && diet['1'] === undefined;
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && parsed.products){
+          if(!parsed.diet){
+            parsed.diet = emptyWeek();
+          } else if(isOldDietFormat(parsed.diet)){
+            // migrate: put old single-day diet into Day 1, rest empty
+            var oldDiet = parsed.diet;
+            parsed.diet = emptyWeek();
+            parsed.diet[1] = {
+              breakfast: oldDiet.breakfast || [],
+              lunch: oldDiet.lunch || [],
+              snack: oldDiet.snack || [],
+              dinner: oldDiet.dinner || []
+            };
+          } else {
+            // ensure all 7 days exist
+            DAYS.forEach(function(d){
+              if(!parsed.diet[d]) parsed.diet[d] = emptyDay();
+              else {
+                if(!parsed.diet[d].breakfast) parsed.diet[d].breakfast = [];
+                if(!parsed.diet[d].lunch) parsed.diet[d].lunch = [];
+                if(!parsed.diet[d].snack) parsed.diet[d].snack = [];
+                if(!parsed.diet[d].dinner) parsed.diet[d].dinner = [];
+              }
+            });
+          }
+          if(!parsed.shoppingChecked) parsed.shoppingChecked = {};
+          return parsed;
+        }
+      }
+    }catch(e){}
+    return defaultState();
+  }
+
+  var state = loadState();
+  var selectedDay = 1;
+  var shopScope = 'week';
+
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){
+      showToast('Не удалось сохранить данные');
+    }
+  }
+
+  function showToast(msg){
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
+
+  // ---------- Collapsible cards ----------
+  document.querySelectorAll('.card-header[data-toggle]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-toggle');
+      var body = document.getElementById('body-' + key);
+      body.classList.toggle('hidden');
+      btn.classList.toggle('collapsed');
+    });
+  });
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  // ================= PRODUCTS =================
+  var editingProductId = null;
+
+  function findProduct(id){
+    for(var i=0;i<state.products.length;i++){ if(state.products[i].id===id) return state.products[i]; }
+    return null;
+  }
+
+  function renderProducts(){
+    var list = document.getElementById('products-list');
+    list.innerHTML = '';
+    if(state.products.length === 0){
+      list.innerHTML = '<div class="empty-hint">Пока нет ни одного продукта</div>';
+      return;
+    }
+    state.products.forEach(function(p){
+      var row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML =
+        '<div class="item-main">' +
+          '<div class="item-name">' + escapeHtml(p.name) + '</div>' +
+          '<div class="item-meta">' + p.cal + ' ккал · Б ' + p.protein + ' · Ж ' + p.fat + ' · У ' + p.carb + ' (на 100 г)</div>' +
+        '</div>' +
+        '<div class="item-actions">' +
+          '<button class="btn btn-soft btn-icon" data-edit-product="' + p.id + '" title="Изменить">✎</button>' +
+          '<button class="btn btn-danger btn-icon" data-del-product="' + p.id + '" title="Удалить">✕</button>' +
+        '</div>';
+      list.appendChild(row);
+    });
+  }
+
+  function openProductForm(id){
+    editingProductId = id || null;
+    var panel = document.getElementById('product-form-panel');
+    var title = document.getElementById('product-form-title');
+    if(id){
+      var p = findProduct(id);
+      title.textContent = 'Изменить продукт';
+      document.getElementById('p-name').value = p.name;
+      document.getElementById('p-cal').value = p.cal;
+      document.getElementById('p-protein').value = p.protein;
+      document.getElementById('p-fat').value = p.fat;
+      document.getElementById('p-carb').value = p.carb;
+    } else {
+      title.textContent = 'Новый продукт';
+      document.getElementById('p-name').value = '';
+      document.getElementById('p-cal').value = '';
+      document.getElementById('p-protein').value = '';
+      document.getElementById('p-fat').value = '';
+      document.getElementById('p-carb').value = '';
+    }
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function closeProductForm(){
+    document.getElementById('product-form-panel').classList.add('hidden');
+    editingProductId = null;
+  }
+
+  function saveProductForm(){
+    var name = document.getElementById('p-name').value.trim();
+    var cal = parseFloat(document.getElementById('p-cal').value);
+    var protein = parseFloat(document.getElementById('p-protein').value);
+    var fat = parseFloat(document.getElementById('p-fat').value);
+    var carb = parseFloat(document.getElementById('p-carb').value);
+
+    if(!name){ showToast('Введите название продукта'); return; }
+    if([cal,protein,fat,carb].some(function(v){ return isNaN(v) || v < 0; })){
+      showToast('Проверьте значения КБЖУ'); return;
+    }
+
+    if(editingProductId){
+      var p = findProduct(editingProductId);
+      p.name = name; p.cal = cal; p.protein = protein; p.fat = fat; p.carb = carb;
+    } else {
+      state.products.push({id:uid(), name:name, cal:cal, protein:protein, fat:fat, carb:carb});
+    }
+    saveState();
+    renderProducts();
+    renderIngredientSelect();
+    closeProductForm();
+    showToast('Продукт сохранён');
+  }
+
+  function deleteProduct(id){
+    if(!confirm('Удалить этот продукт?')) return;
+    state.products = state.products.filter(function(p){ return p.id !== id; });
+    saveState();
+    renderProducts();
+    renderIngredientSelect();
+  }
+
+  document.getElementById('btn-add-product').addEventListener('click', function(){ openProductForm(null); });
+  document.getElementById('btn-cancel-product').addEventListener('click', closeProductForm);
+  document.getElementById('btn-save-product').addEventListener('click', saveProductForm);
+  document.getElementById('products-list').addEventListener('click', function(e){
+    var editId = e.target.getAttribute('data-edit-product');
+    var delId = e.target.getAttribute('data-del-product');
+    if(editId) openProductForm(editId);
+    if(delId) deleteProduct(delId);
+  });
+
+  // ================= RECIPES =================
+  var editingRecipeId = null;
+  var currentIngredients = []; // {productId, weight}
+  var currentImage = '';
+
+  function findRecipe(id){
+    for(var i=0;i<state.recipes.length;i++){ if(state.recipes[i].id===id) return state.recipes[i]; }
+    return null;
+  }
+
+  function computeTotals(ingredients){
+    var totals = {cal:0, protein:0, fat:0, carb:0};
+    ingredients.forEach(function(ing){
+      var product = findProduct(ing.productId);
+      if(!product) return;
+      var factor = ing.weight / 100;
+      totals.cal += product.cal * factor;
+      totals.protein += product.protein * factor;
+      totals.fat += product.fat * factor;
+      totals.carb += product.carb * factor;
+    });
+    totals.cal = round1(totals.cal);
+    totals.protein = round1(totals.protein);
+    totals.fat = round1(totals.fat);
+    totals.carb = round1(totals.carb);
+    return totals;
+  }
+
+  function renderIngredientSelect(){
+    var sel = document.getElementById('r-ing-select');
+    sel.innerHTML = '';
+    if(state.products.length === 0){
+      var opt = document.createElement('option');
+      opt.textContent = 'Сначала добавьте продукты';
+      opt.disabled = true;
+      sel.appendChild(opt);
+      return;
+    }
+    state.products.forEach(function(p){
+      var opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  function renderRecipes(){
+    var list = document.getElementById('recipes-list');
+    list.innerHTML = '';
+    if(state.recipes.length === 0){
+      list.innerHTML = '<div class="empty-hint">Пока нет ни одного рецепта</div>';
+      return;
+    }
+    state.recipes.forEach(function(r){
+      var totals = computeTotals(r.ingredients);
+      var card = document.createElement('div');
+      card.className = 'recipe-card';
+      var thumbHtml = r.image
+        ? '<img class="recipe-thumb" src="' + r.image + '" alt="">'
+        : '<div class="recipe-thumb">🍽️</div>';
+      card.innerHTML =
+        thumbHtml +
+        '<div class="recipe-info">' +
+          '<div class="recipe-name">' + escapeHtml(r.name) + '</div>' +
+          '<div class="kbju-badge">' +
+            '<span><b>' + totals.cal + '</b> ккал</span>' +
+            '<span>Б <b>' + totals.protein + '</b></span>' +
+            '<span>Ж <b>' + totals.fat + '</b></span>' +
+            '<span>У <b>' + totals.carb + '</b></span>' +
+          '</div>' +
+          '<div class="recipe-actions">' +
+            '<button class="btn btn-accent btn-icon" data-add-diet="' + r.id + '" title="Добавить в рацион">+</button>' +
+            '<button class="btn btn-soft btn-icon" data-edit-recipe="' + r.id + '" title="Изменить">✎</button>' +
+            '<button class="btn btn-danger btn-icon" data-del-recipe="' + r.id + '" title="Удалить">✕</button>' +
+          '</div>' +
+        '</div>';
+      list.appendChild(card);
+    });
+  }
+
+  function renderCurrentIngredients(){
+    var wrap = document.getElementById('r-ingredients-list');
+    wrap.innerHTML = '';
+    currentIngredients.forEach(function(ing, idx){
+      var product = findProduct(ing.productId);
+      var row = document.createElement('div');
+      row.className = 'ingredient-row';
+      row.innerHTML =
+        '<span class="ing-name">' + escapeHtml(product ? product.name : 'Продукт удалён') + '</span>' +
+        '<span class="ing-weight">' + ing.weight + ' г</span>' +
+        '<button class="btn btn-danger btn-icon" style="width:30px;height:30px;font-size:13px;" data-remove-ing="' + idx + '">✕</button>';
+      wrap.appendChild(row);
+    });
+    var totals = computeTotals(currentIngredients);
+    var totalsEl = document.getElementById('r-live-totals');
+    if(currentIngredients.length === 0){
+      totalsEl.textContent = 'Добавьте ингредиенты для расчёта КБЖУ';
+    } else {
+      totalsEl.textContent = 'Итого блюдо: ' + totals.cal + ' ккал · Б ' + totals.protein + ' · Ж ' + totals.fat + ' · У ' + totals.carb;
+    }
+  }
+
+  function openRecipeForm(id){
+    editingRecipeId = id || null;
+    renderIngredientSelect();
+    var title = document.getElementById('recipe-form-title');
+    document.getElementById('r-image-preview').style.display = 'none';
+    document.getElementById('r-image-file').value = '';
+    if(id){
+      var r = findRecipe(id);
+      title.textContent = 'Изменить рецепт';
+      document.getElementById('r-name').value = r.name;
+      document.getElementById('r-image-url').value = (r.image && r.image.indexOf('data:') !== 0) ? r.image : '';
+      currentImage = r.image || '';
+      currentIngredients = r.ingredients.map(function(i){ return {productId:i.productId, weight:i.weight}; });
+      if(currentImage){
+        var prev = document.getElementById('r-image-preview');
+        prev.src = currentImage; prev.style.display = 'block';
+      }
+    } else {
+      title.textContent = 'Новый рецепт';
+      document.getElementById('r-name').value = '';
+      document.getElementById('r-image-url').value = '';
+      currentImage = '';
+      currentIngredients = [];
+    }
+    document.getElementById('r-ing-weight').value = '';
+    renderCurrentIngredients();
+    document.getElementById('recipe-form-panel').classList.remove('hidden');
+    document.getElementById('recipe-form-panel').scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function closeRecipeForm(){
+    document.getElementById('recipe-form-panel').classList.add('hidden');
+    editingRecipeId = null;
+    currentIngredients = [];
+    currentImage = '';
+  }
+
+  document.getElementById('r-image-url').addEventListener('input', function(e){
+    currentImage = e.target.value.trim();
+    var prev = document.getElementById('r-image-preview');
+    if(currentImage){ prev.src = currentImage; prev.style.display = 'block'; }
+    else { prev.style.display = 'none'; }
+  });
+
+  document.getElementById('r-image-file').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      currentImage = ev.target.result;
+      document.getElementById('r-image-url').value = '';
+      var prev = document.getElementById('r-image-preview');
+      prev.src = currentImage; prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('btn-add-ingredient').addEventListener('click', function(){
+    var sel = document.getElementById('r-ing-select');
+    var weightInput = document.getElementById('r-ing-weight');
+    var productId = sel.value;
+    var weight = parseFloat(weightInput.value);
+    if(!productId){ showToast('Нет доступных продуктов'); return; }
+    if(isNaN(weight) || weight <= 0){ showToast('Укажите вес в граммах'); return; }
+    currentIngredients.push({productId:productId, weight:weight});
+    weightInput.value = '';
+    renderCurrentIngredients();
+  });
+
+  document.getElementById('r-ingredients-list').addEventListener('click', function(e){
+    var idx = e.target.getAttribute('data-remove-ing');
+    if(idx !== null){
+      currentIngredients.splice(parseInt(idx,10), 1);
+      renderCurrentIngredients();
+    }
+  });
+
+  function saveRecipeForm(){
+    var name = document.getElementById('r-name').value.trim();
+    if(!name){ showToast('Введите название блюда'); return; }
+    if(currentIngredients.length === 0){ showToast('Добавьте хотя бы один ингредиент'); return; }
+
+    if(editingRecipeId){
+      var r = findRecipe(editingRecipeId);
+      r.name = name;
+      r.image = currentImage;
+      r.ingredients = currentIngredients.map(function(i){ return {productId:i.productId, weight:i.weight}; });
+    } else {
+      state.recipes.push({
+        id: uid(),
+        name: name,
+        image: currentImage,
+        ingredients: currentIngredients.map(function(i){ return {productId:i.productId, weight:i.weight}; })
+      });
+    }
+    saveState();
+    renderRecipes();
+    closeRecipeForm();
+    showToast('Рецепт сохранён');
+  }
+
+  function deleteRecipe(id){
+    if(!confirm('Удалить этот рецепт?')) return;
+    state.recipes = state.recipes.filter(function(r){ return r.id !== id; });
+    saveState();
+    renderRecipes();
+  }
+
+  document.getElementById('btn-add-recipe').addEventListener('click', function(){ openRecipeForm(null); });
+  document.getElementById('btn-cancel-recipe').addEventListener('click', closeRecipeForm);
+  document.getElementById('btn-save-recipe').addEventListener('click', saveRecipeForm);
+
+  document.getElementById('recipes-list').addEventListener('click', function(e){
+    var editId = e.target.getAttribute('data-edit-recipe');
+    var delId = e.target.getAttribute('data-del-recipe');
+    var addId = e.target.getAttribute('data-add-diet');
+    if(editId) openRecipeForm(editId);
+    if(delId) deleteRecipe(delId);
+    if(addId) openMealModal(addId);
+  });
+
+  // ================= MEAL MODAL / DIET =================
+  var pendingRecipeId = null;
+  var pendingDay = 1;
+
+  function renderModalDayGrid(){
+    var grid = document.getElementById('modal-day-grid');
+    grid.innerHTML = '';
+    DAYS.forEach(function(d){
+      var btn = document.createElement('button');
+      btn.className = 'day-pick-btn' + (d === pendingDay ? ' active' : '');
+      btn.textContent = d;
+      btn.setAttribute('data-pick-day', d);
+      grid.appendChild(btn);
+    });
+  }
+
+  function openMealModal(recipeId){
+    var r = findRecipe(recipeId);
+    if(!r) return;
+    pendingRecipeId = recipeId;
+    pendingDay = selectedDay;
+    document.getElementById('meal-modal-recipe-name').textContent = r.name;
+    renderModalDayGrid();
+    document.getElementById('meal-modal').classList.remove('hidden');
+  }
+
+  function closeMealModal(){
+    document.getElementById('meal-modal').classList.add('hidden');
+    pendingRecipeId = null;
+  }
+
+  document.getElementById('btn-close-meal-modal').addEventListener('click', closeMealModal);
+  document.getElementById('modal-day-grid').addEventListener('click', function(e){
+    var d = e.target.getAttribute('data-pick-day');
+    if(d){
+      pendingDay = parseInt(d,10);
+      renderModalDayGrid();
+    }
+  });
+  document.getElementById('meal-modal').addEventListener('click', function(e){
+    if(e.target.id === 'meal-modal') closeMealModal();
+    var mealKey = e.target.getAttribute('data-meal');
+    if(mealKey && pendingRecipeId){
+      addRecipeToDiet(pendingRecipeId, pendingDay, mealKey);
+      closeMealModal();
+    }
+  });
+
+  function addRecipeToDiet(recipeId, day, mealKey){
+    var r = findRecipe(recipeId);
+    if(!r) return;
+    var totals = computeTotals(r.ingredients);
+    var entry = {
+      id: uid(),
+      recipeId: recipeId,
+      name: r.name,
+      cal: totals.cal, protein: totals.protein, fat: totals.fat, carb: totals.carb,
+      ingredients: r.ingredients.map(function(ing){
+        var product = findProduct(ing.productId);
+        return {productName: product ? product.name : 'Неизвестный продукт', weight: ing.weight};
+      })
+    };
+    state.diet[day][mealKey].push(entry);
+    saveState();
+    selectedDay = day;
+    renderDietTabs();
+    renderDiet();
+    renderShoppingList();
+    showToast('Добавлено: День ' + day + ' · ' + MEAL_LABELS[mealKey]);
+  }
+
+  function removeDietEntry(day, mealKey, entryId){
+    state.diet[day][mealKey] = state.diet[day][mealKey].filter(function(e){ return e.id !== entryId; });
+    saveState();
+    renderDiet();
+    renderShoppingList();
+  }
+
+  function renderDietTabs(){
+    var wrap = document.getElementById('day-tabs');
+    wrap.innerHTML = '';
+    DAYS.forEach(function(d){
+      var btn = document.createElement('button');
+      btn.className = 'day-tab' + (d === selectedDay ? ' active' : '');
+      btn.textContent = 'День ' + d;
+      btn.setAttribute('data-day', d);
+      wrap.appendChild(btn);
+    });
+  }
+
+  document.getElementById('day-tabs').addEventListener('click', function(e){
+    var d = e.target.getAttribute('data-day');
+    if(d){
+      selectedDay = parseInt(d,10);
+      renderDietTabs();
+      renderDiet();
+      if(shopScope === 'day') renderShoppingList();
+    }
+  });
+
+  function renderDiet(){
+    var totalsEl = document.getElementById('day-total');
+    var dayDiet = state.diet[selectedDay];
+    var day = {cal:0, protein:0, fat:0, carb:0};
+    Object.keys(dayDiet).forEach(function(k){
+      dayDiet[k].forEach(function(e){
+        day.cal += e.cal; day.protein += e.protein; day.fat += e.fat; day.carb += e.carb;
+      });
+    });
+    totalsEl.innerHTML =
+      '<div class="cal-big">' + round1(day.cal) + ' ккал</div>' +
+      '<div class="cal-label">День ' + selectedDay + '</div>' +
+      '<div class="macros"><span>Белки: ' + round1(day.protein) + ' г</span><span>Жиры: ' + round1(day.fat) + ' г</span><span>Углеводы: ' + round1(day.carb) + ' г</span></div>';
+
+    var mealsWrap = document.getElementById('diet-meals');
+    mealsWrap.innerHTML = '';
+    Object.keys(MEAL_LABELS).forEach(function(mealKey){
+      var block = document.createElement('div');
+      block.className = 'meal-block';
+      var entries = dayDiet[mealKey];
+      var dishesHtml = '';
+      if(entries.length === 0){
+        dishesHtml = '<div class="empty-hint" style="padding:8px 2px;">Пока пусто</div>';
+      } else {
+        entries.forEach(function(e){
+          dishesHtml +=
+            '<div class="dish-row">' +
+              '<div>' +
+                '<div class="dish-name">' + escapeHtml(e.name) + '</div>' +
+                '<div class="dish-meta">' + e.cal + ' ккал · Б ' + e.protein + ' · Ж ' + e.fat + ' · У ' + e.carb + '</div>' +
+              '</div>' +
+              '<button class="btn btn-danger btn-icon" style="width:32px;height:32px;font-size:13px;" data-remove-dish="' + mealKey + '|' + e.id + '">✕</button>' +
+            '</div>';
+        });
+      }
+      block.innerHTML = '<div class="meal-title">' + MEAL_LABELS[mealKey] + '</div>' + dishesHtml;
+      mealsWrap.appendChild(block);
+    });
+  }
+
+  document.getElementById('diet-meals').addEventListener('click', function(e){
+    var key = e.target.getAttribute('data-remove-dish');
+    if(key){
+      var parts = key.split('|');
+      removeDietEntry(selectedDay, parts[0], parts[1]);
+    }
+  });
+
+  // ================= SHOPPING LIST =================
+  function renderShopScopeToggle(){
+    document.querySelectorAll('#shop-scope-toggle .scope-btn').forEach(function(btn){
+      btn.classList.toggle('active', btn.getAttribute('data-scope') === shopScope);
+    });
+  }
+
+  document.getElementById('shop-scope-toggle').addEventListener('click', function(e){
+    var scope = e.target.getAttribute('data-scope');
+    if(scope){
+      shopScope = scope;
+      renderShopScopeToggle();
+      renderShoppingList();
+    }
+  });
+
+  function renderShoppingList(){
+    var wrap = document.getElementById('shopping-list');
+    var agg = {}; // name -> weight
+
+    var daysToUse = (shopScope === 'day') ? [selectedDay] : DAYS;
+    daysToUse.forEach(function(d){
+      var dayDiet = state.diet[d];
+      Object.keys(dayDiet).forEach(function(mealKey){
+        dayDiet[mealKey].forEach(function(entry){
+          entry.ingredients.forEach(function(ing){
+            agg[ing.productName] = (agg[ing.productName] || 0) + ing.weight;
+          });
+        });
+      });
+    });
+    var names = Object.keys(agg).sort(function(a,b){ return a.localeCompare(b,'ru'); });
+
+    wrap.innerHTML = '';
+    if(names.length === 0){
+      wrap.innerHTML = '<div class="empty-hint">Список появится, когда вы добавите блюда в рацион</div>';
+      return;
+    }
+    names.forEach(function(name){
+      var checked = !!state.shoppingChecked[name];
+      var row = document.createElement('label');
+      row.className = 'shop-row' + (checked ? ' checked' : '');
+      row.innerHTML =
+        '<input type="checkbox" data-shop-name="' + escapeHtml(name) + '" ' + (checked ? 'checked' : '') + '>' +
+        '<span class="shop-name">' + escapeHtml(name) + '</span>' +
+        '<span class="shop-weight">' + round1(agg[name]) + ' г</span>';
+      wrap.appendChild(row);
+    });
+  }
+
+  document.getElementById('shopping-list').addEventListener('change', function(e){
+    var name = e.target.getAttribute('data-shop-name');
+    if(name !== null){
+      state.shoppingChecked[name] = e.target.checked;
+      saveState();
+      e.target.closest('.shop-row').classList.toggle('checked', e.target.checked);
+    }
+  });
+
+  // ================= INIT =================
+  function renderAll(){
+    renderProducts();
+    renderIngredientSelect();
+    renderRecipes();
+    renderDietTabs();
+    renderDiet();
+    renderShopScopeToggle();
+    renderShoppingList();
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
